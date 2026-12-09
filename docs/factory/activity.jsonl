@@ -66,3 +66,4 @@
 {"ts":"2026-12-09T01:43:15.110Z","agent":"orchestrator","kind":"tool","msg":"$ git diff CLAUDE.md .gitignore | head -60; git status --short; cat package.json; cat server/src/app.ts 2>/dev/null || ls server/src; cat .prettierignore eslint.…"}
 {"ts":"2026-12-09T01:43:25.652Z","agent":"orchestrator","kind":"task","task":"T-001","msg":"→ done: tester PASS (4/4) + orchestrator review"}
 {"ts":"2026-12-09T01:43:25.721Z","agent":"orchestrator","kind":"task","task":"T-028","msg":"created: Fix lint errors in scripts/factory.mjs and stop ignoring scripts/ in ESLint"}
+{"ts":"2026-12-09T01:43:51.563Z","agent":"orchestrator","agentId":"ae6ee5d1b3664860c","kind":"agent-stop","msg":"orchestrator finished: yes start T-002, T-004 and T-006 in parallel"}
