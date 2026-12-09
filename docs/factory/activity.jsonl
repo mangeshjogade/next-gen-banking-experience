@@ -67,3 +67,6 @@
 {"ts":"2026-12-09T01:43:25.652Z","agent":"orchestrator","kind":"task","task":"T-001","msg":"→ done: tester PASS (4/4) + orchestrator review"}
 {"ts":"2026-12-09T01:43:25.721Z","agent":"orchestrator","kind":"task","task":"T-028","msg":"created: Fix lint errors in scripts/factory.mjs and stop ignoring scripts/ in ESLint"}
 {"ts":"2026-12-09T01:43:51.563Z","agent":"orchestrator","agentId":"ae6ee5d1b3664860c","kind":"agent-stop","msg":"orchestrator finished: yes start T-002, T-004 and T-006 in parallel"}
+{"ts":"2026-12-09T01:45:38.528Z","agent":"orchestrator","kind":"tool","msg":"$ pkill -f \"factory.mjs serve\"; git add -A && git commit -q -m \"Update factory activity log Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> Claude-Sessio…"}
+{"ts":"2026-12-09T01:46:02.328Z","agent":"orchestrator","agentId":"a16d7615cc2a4f66a","kind":"agent-stop","msg":"orchestrator finished: stop tracking activity.jsonl in git"}
+{"ts":"2026-12-09T01:57:29.842Z","agent":"orchestrator","kind":"tool","msg":"$ git status --short && git fetch origin main 2>&1 | tail -1; git log --oneline -1 origin/main; git merge-base --is-ancestor origin/main HEAD && echo \"main is an…"}
