@@ -1,5 +1,772 @@
 {
   "project": "next-gen-banking-experience",
-  "nextId": 1,
-  "tasks": []
+  "nextId": 28,
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Scaffold npm workspaces (web, server, shared) with TypeScript, Vitest, ESLint, Prettier",
+      "description": "Root package.json with workspaces web/ (React+Vite), server/ (Express), shared/. Strict TS. Update CLAUDE.md Project status with real commands.",
+      "acceptance": [
+        "npm install succeeds from a clean clone",
+        "npm run build, lint, typecheck and test pass at the root",
+        "a single Vitest test can be run by name and the command is documented in CLAUDE.md",
+        "Prettier is installed so the format hook works"
+      ],
+      "phase": "P1",
+      "dependsOn": [],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.419Z",
+      "updatedAt": "2026-12-09T01:36:16.419Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.419Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-002",
+      "title": "Shared money, masking and domain types",
+      "description": "shared/types: Money {amountMinor:int, currency:'USD'}, add/subtract/compare, USD formatter, maskIdentifier (last 4).",
+      "acceptance": [
+        "Money arithmetic rejects non-integer amounts and mixed currencies",
+        "formatter renders 123456 cents as $1,234.56 and negatives correctly",
+        "maskIdentifier returns only the last 4 digits",
+        "no float arithmetic on money anywhere in shared/"
+      ],
+      "phase": "P1",
+      "dependsOn": [
+        "T-001"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.470Z",
+      "updatedAt": "2026-12-09T01:36:16.470Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.470Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-003",
+      "title": "Fake data seed for Maya Chen / Ember & Oak Coffee Roasters",
+      "description": "server/src/data: business checking + savings, 90 days of transactions, personal credit card with business/personal tags, 30-year fixed mortgage, wholesale invoices (2 overdue), upcoming green-bean shipment and payroll. Deterministic. Matches docs/DEMO_BRIEF.md.",
+      "acceptance": [
+        "Seed is deterministic across runs",
+        "all amounts are integer cents in USD",
+        "a 30-day forecast from the seed shows a shortfall before the green-bean shipment that savings can cover",
+        "exactly two invoices are overdue",
+        "full identifiers never leave the data module unmasked"
+      ],
+      "phase": "P1",
+      "dependsOn": [
+        "T-002"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.516Z",
+      "updatedAt": "2026-12-09T01:36:16.516Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.516Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-004",
+      "title": "Express server skeleton with config and .env.example",
+      "description": "server/src: app factory, /api/health, typed env config (OPENAI_API_KEY, OPENAI_REALTIME_MODEL default gpt-realtime-2.1, DEMO_PASSCODE, SESSION_SECRET), JSON error handler. Serves built web in production.",
+      "acceptance": [
+        "GET /api/health returns 200",
+        "missing required env fails fast with a clear message that does not print secret values",
+        "errors return JSON without stack traces",
+        ".env.example lists every variable with no real values"
+      ],
+      "phase": "P1",
+      "dependsOn": [
+        "T-001"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.565Z",
+      "updatedAt": "2026-12-09T01:36:16.565Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.565Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-005",
+      "title": "Append-only audit log with SSE stream",
+      "description": "server/src/audit: record(actor, action, category, dataScopes, outcome, detail), in-memory append-only store, GET /api/audit/stream (SSE).",
+      "acceptance": [
+        "Entries cannot be modified or deleted through the module API",
+        "SSE clients receive new entries in order",
+        "entries carry timestamp, actor, action, scopes and outcome",
+        "a test proves PAN-like and full account numbers are rejected or masked before logging"
+      ],
+      "phase": "P1",
+      "dependsOn": [
+        "T-004"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.629Z",
+      "updatedAt": "2026-12-09T01:36:16.629Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.629Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-006",
+      "title": "Web app shell with theme tokens and Demo Bank placeholder brand",
+      "description": "web/src/theme/theme.json -> CSS variables (palette, typography, radius, logo, brand name). Responsive layout: customer pane plus presenter side panel (stacks on phone).",
+      "acceptance": [
+        "Changing theme.json changes colours, brand name and logo with no code change",
+        "no hard-coded colour values or brand name in components (checked by a lint rule or test)",
+        "layout renders at 390px and 1440px widths without horizontal scroll"
+      ],
+      "phase": "P1",
+      "dependsOn": [
+        "T-001"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.679Z",
+      "updatedAt": "2026-12-09T01:36:16.679Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.679Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-007",
+      "title": "Passcode gate and signed session cookie",
+      "description": "Passcode screen in web; POST /api/session exchanges DEMO_PASSCODE for a signed httpOnly cookie; middleware protects all other /api routes.",
+      "acceptance": [
+        "Wrong passcode returns 401 and is rate limited",
+        "correct passcode sets an httpOnly, SameSite cookie",
+        "/api routes other than health and session return 401 without the cookie",
+        "passcode is compared in constant time and never logged"
+      ],
+      "phase": "P2",
+      "dependsOn": [
+        "T-004",
+        "T-006"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.723Z",
+      "updatedAt": "2026-12-09T01:36:16.723Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.723Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-008",
+      "title": "Realtime client-secret endpoint",
+      "description": "POST /api/realtime/session calls OpenAI /v1/realtime/client_secrets with model, voice, instructions and tool list; sets OpenAI-Safety-Identifier to a hashed visitor id. Audited.",
+      "acceptance": [
+        "Response contains only the ek_ client secret and expiry, never the server API key",
+        "requests are rate limited per session",
+        "OpenAI is mocked in tests and the request body includes model, instructions and tools",
+        "each mint writes an audit entry"
+      ],
+      "phase": "P2",
+      "dependsOn": [
+        "T-007",
+        "T-005"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.775Z",
+      "updatedAt": "2026-12-09T01:36:16.775Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.775Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-009",
+      "title": "Browser WebRTC voice session with live transcripts and text fallback",
+      "description": "web/src/realtime: get ek_, mic capture, SDP exchange at /v1/realtime/calls, oai-events data channel, user and assistant transcripts, text input that sends a user message, mute and end controls.",
+      "acceptance": [
+        "Event handling is unit tested with a fake data channel (transcript deltas assemble correctly, text input emits conversation.item.create then response.create)",
+        "mic permission denial shows a clear message and falls back to text",
+        "ending the session closes the peer connection and tracks"
+      ],
+      "phase": "P2",
+      "dependsOn": [
+        "T-008",
+        "T-006"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.819Z",
+      "updatedAt": "2026-12-09T01:36:16.819Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.819Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-010",
+      "title": "Tool relay and server tool registry",
+      "description": "Browser forwards response.function_call_arguments.done to POST /api/tools/:name and returns function_call_output with the same call_id. Server registry: name, category (read|draft|ui), input schema, data scopes, handler.",
+      "acceptance": [
+        "Unknown tool names return 404 and are audited",
+        "invalid arguments are rejected by schema with no handler call",
+        "every call writes an audit entry with category and scopes",
+        "the registry refuses to register a tool with any category other than read, draft or ui"
+      ],
+      "phase": "P2",
+      "dependsOn": [
+        "T-009",
+        "T-005"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.867Z",
+      "updatedAt": "2026-12-09T01:36:16.867Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.867Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-011",
+      "title": "Read-only banking tools",
+      "description": "get_customer_overview, get_business_cashflow, get_cashflow_forecast, get_card_spend, get_mortgage, list_overdue_invoices. Follow the agent-tool skill.",
+      "acceptance": [
+        "Each tool returns only masked identifiers and integer-cent amounts",
+        "outputs match the seed in unit tests",
+        "tool descriptions say when to use and not use them",
+        "none of them changes state"
+      ],
+      "phase": "P2",
+      "dependsOn": [
+        "T-010",
+        "T-003"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.914Z",
+      "updatedAt": "2026-12-09T01:36:16.914Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.914Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-012",
+      "title": "Banking A2UI catalog schema and server validator",
+      "description": "shared/catalog/banking.catalog.json (A2UI v1.0, own catalogId) with layout primitives (Column, Row, Card, Text, Button, Divider). server/src/a2ui validates every message with ajv. Follow the a2ui-catalog-component skill.",
+      "acceptance": [
+        "Valid createSurface/updateComponents/updateDataModel messages pass",
+        "unknown components, extra properties, HTML or script-like strings and javascript: URLs are rejected",
+        "every rejection writes an audit entry",
+        "catalog instructions text exists for the session prompt"
+      ],
+      "phase": "P3",
+      "dependsOn": [
+        "T-002",
+        "T-005"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:16.963Z",
+      "updatedAt": "2026-12-09T01:36:16.963Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:16.963Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-013",
+      "title": "Overview catalog components",
+      "description": "BalanceSummary, AccountTile, SpendBreakdown, MortgageSnapshot, InsightCallout: schema + React implementation registered with MessageProcessor (@a2ui/react, @a2ui/web_core, pinned versions).",
+      "acceptance": [
+        "Each component renders from a sample data model in a test",
+        "money shown via the shared formatter and identifiers masked",
+        "components use theme variables only",
+        "the web MessageProcessor is registered with the banking catalog only"
+      ],
+      "phase": "P3",
+      "dependsOn": [
+        "T-012",
+        "T-006"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.017Z",
+      "updatedAt": "2026-12-09T01:36:17.017Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.017Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-014",
+      "title": "render_ui tool and server-filled data model",
+      "description": "ui tool render_ui(surfaceId, components): server validates layout, fills the surface data model from the seed by path, sends A2UI messages to the browser which feeds MessageProcessor.",
+      "acceptance": [
+        "The model-supplied payload cannot set data values, only bind paths",
+        "invalid layouts are rejected with an error returned to the model and audited",
+        "a valid call results in a rendered surface in a web test"
+      ],
+      "phase": "P3",
+      "dependsOn": [
+        "T-012",
+        "T-013",
+        "T-010"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.066Z",
+      "updatedAt": "2026-12-09T01:36:17.066Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.066Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-015",
+      "title": "Hero moment 1: How am I doing this month",
+      "description": "Session instructions and wiring so the question produces a spoken summary plus a 360 dashboard (cash position, card spend business vs personal, mortgage, one insight).",
+      "acceptance": [
+        "Session instructions cover the storyline and catalog usage",
+        "a scripted test feeding the recorded tool-call sequence renders the full dashboard",
+        "manual check with a live key is listed as a step for the user"
+      ],
+      "phase": "P3",
+      "dependsOn": [
+        "T-011",
+        "T-014"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.115Z",
+      "updatedAt": "2026-12-09T01:36:17.115Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.115Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-016",
+      "title": "Cash-flow and payment catalog components",
+      "description": "CashFlowForecastChart, OptionCards, PaymentDraftReview, Receipt.",
+      "acceptance": [
+        "Forecast chart highlights the shortfall from a sample data model",
+        "PaymentDraftReview shows payee, masked account, amount and an Approve action named approve_draft",
+        "Receipt shows confirmation id and new balance",
+        "all render at phone and desktop widths"
+      ],
+      "phase": "P4",
+      "dependsOn": [
+        "T-013"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.163Z",
+      "updatedAt": "2026-12-09T01:36:17.163Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.163Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-017",
+      "title": "Draft tools and idempotent draft store",
+      "description": "draft_transfer, draft_payment, draft_invoice_reminder create pending drafts with idempotency keys and return a PaymentDraftReview surface.",
+      "acceptance": [
+        "Repeating a draft call with the same idempotency key returns the same draft",
+        "drafts never change balances",
+        "amounts validated positive, integer cents, within limits",
+        "each draft is audited"
+      ],
+      "phase": "P4",
+      "dependsOn": [
+        "T-011"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.211Z",
+      "updatedAt": "2026-12-09T01:36:17.211Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.211Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-018",
+      "title": "Step-up approval and atomic ledger execution",
+      "description": "approve_draft handled by the web app only: bank-owned step-up modal (simulated passkey with demo one-time code fallback), POST /api/payments/:draftId/approve verifies proof and executes atomically on the fake ledger.",
+      "acceptance": [
+        "approve_draft is never forwarded to the model (tested)",
+        "approval without valid step-up proof is rejected",
+        "executing the same draft twice moves money once",
+        "debits and credits balance",
+        "execution and step-up are audited",
+        "run banking-code-review on the diff"
+      ],
+      "phase": "P4",
+      "dependsOn": [
+        "T-016",
+        "T-017"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.265Z",
+      "updatedAt": "2026-12-09T01:36:17.265Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.265Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-019",
+      "title": "Live data updates and model notification after execution",
+      "description": "After execution the server pushes updateDataModel for balances and forecast, and the web app tells the model the outcome via conversation.item.create so it can narrate.",
+      "acceptance": [
+        "Balance and forecast surfaces update without a re-render from the model",
+        "the model receives an outcome message without sensitive identifiers",
+        "tested with a fake data channel"
+      ],
+      "phase": "P4",
+      "dependsOn": [
+        "T-018",
+        "T-014"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.322Z",
+      "updatedAt": "2026-12-09T01:36:17.322Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.322Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-020",
+      "title": "Hero moment 2: Can I afford the green-bean shipment",
+      "description": "Instructions and wiring for forecast, options, draft transfer + supplier payment, step-up, receipt and live forecast update.",
+      "acceptance": [
+        "A scripted test of the full sequence ends with the shortfall resolved in the forecast",
+        "the model never calls anything that moves money",
+        "manual live check listed for the user"
+      ],
+      "phase": "P4",
+      "dependsOn": [
+        "T-015",
+        "T-019"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.372Z",
+      "updatedAt": "2026-12-09T01:36:17.372Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.372Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-021",
+      "title": "Presenter audit trail panel",
+      "description": "Side panel subscribed to /api/audit/stream: tool calls, data scopes, rendered surfaces, rejections, drafts, step-up, executions, colour-coded by category.",
+      "acceptance": [
+        "New audit entries appear within a second",
+        "rejections and step-up events are visually distinct",
+        "the panel can be hidden for customer-only view",
+        "no unmasked identifiers displayed"
+      ],
+      "phase": "P5",
+      "dependsOn": [
+        "T-005",
+        "T-006"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.436Z",
+      "updatedAt": "2026-12-09T01:36:17.436Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.436Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-022",
+      "title": "Staged injection attempt and how-it-works overlays",
+      "description": "Presenter control that sends a malicious A2UI payload (unknown component, HTML) through the real validator, plus short overlays explaining ephemeral keys, catalog boundary and step-up.",
+      "acceptance": [
+        "The staged payload is rejected by the same validator used in production paths and appears in the audit panel",
+        "nothing from the payload is rendered",
+        "overlays can be toggled by the presenter"
+      ],
+      "phase": "P5",
+      "dependsOn": [
+        "T-021",
+        "T-012"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.483Z",
+      "updatedAt": "2026-12-09T01:36:17.483Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.483Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-023",
+      "title": "Replay recorder",
+      "description": "Dev-only recorder capturing transcripts, tool calls and results, A2UI messages, data-model updates and step-up events with relative timestamps into replays/<name>.json. Follow the demo-replay skill.",
+      "acceptance": [
+        "Recorder is unavailable in production builds",
+        "output passes a replay schema",
+        "every recorded A2UI message passes catalog validation",
+        "no secrets or ek_ keys are recorded"
+      ],
+      "phase": "P6",
+      "dependsOn": [
+        "T-014",
+        "T-018"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.531Z",
+      "updatedAt": "2026-12-09T01:36:17.531Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.531Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-024",
+      "title": "Offline replay player with hidden hotkey",
+      "description": "Plays a replay through the same MessageProcessor and UI paths, with captions instead of live audio. No network calls.",
+      "acceptance": [
+        "Hidden hotkey toggles replay mode",
+        "playback makes no network requests (tested)",
+        "timing follows recorded offsets",
+        "replay validation test fails if any message is invalid against the current catalog"
+      ],
+      "phase": "P6",
+      "dependsOn": [
+        "T-023"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.581Z",
+      "updatedAt": "2026-12-09T01:36:17.581Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.581Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-025",
+      "title": "Playwright e2e tests on replays",
+      "description": "e2e for both hero moments running in replay mode, no API key needed. Requires replays recorded by the user with a live key.",
+      "acceptance": [
+        "npm run e2e passes in replay mode with no network and no API key",
+        "covers dashboard render, draft review, step-up and receipt",
+        "runs with --trace off by default"
+      ],
+      "phase": "P6",
+      "dependsOn": [
+        "T-024"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.626Z",
+      "updatedAt": "2026-12-09T01:36:17.626Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.626Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-026",
+      "title": "Hosted hardening: session cap and daily budget",
+      "description": "Per Realtime session time cap (default 10 min), daily session-minute budget, rate limits, security headers.",
+      "acceptance": [
+        "Minting is refused with a friendly message once the daily budget is used",
+        "sessions beyond the cap are ended client-side and refused new keys",
+        "limits are configurable by env",
+        "security headers present on all responses"
+      ],
+      "phase": "P6",
+      "dependsOn": [
+        "T-008"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.675Z",
+      "updatedAt": "2026-12-09T01:36:17.675Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.675Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    },
+    {
+      "id": "T-027",
+      "title": "Responsive and accessibility polish",
+      "description": "Final pass on phone and desktop layouts, keyboard navigation, focus states, contrast, reduced motion, captions for assistant speech.",
+      "acceptance": [
+        "Both hero moments are usable at 390px and 1440px",
+        "automated axe check shows no serious violations",
+        "all interactive elements are keyboard reachable",
+        "assistant speech is shown as captions"
+      ],
+      "phase": "P6",
+      "dependsOn": [
+        "T-020"
+      ],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:36:17.724Z",
+      "updatedAt": "2026-12-09T01:36:17.724Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:36:17.724Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-09T01:36:17.724Z"
 }

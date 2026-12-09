@@ -1,1 +1,28 @@
 {"ts":"2026-12-09T01:26:41.743Z","agent":"orchestrator","kind":"task","msg":"factory initialised: orchestrator (Opus), developer (Sonnet), tester (Haiku)"}
+{"ts":"2026-12-09T01:36:16.420Z","agent":"orchestrator","kind":"task","task":"T-001","msg":"created: Scaffold npm workspaces (web, server, shared) with TypeScript, Vitest, ESLint, Prettier"}
+{"ts":"2026-12-09T01:36:16.471Z","agent":"orchestrator","kind":"task","task":"T-002","msg":"created: Shared money, masking and domain types"}
+{"ts":"2026-12-09T01:36:16.517Z","agent":"orchestrator","kind":"task","task":"T-003","msg":"created: Fake data seed for Maya Chen / Ember & Oak Coffee Roasters"}
+{"ts":"2026-12-09T01:36:16.566Z","agent":"orchestrator","kind":"task","task":"T-004","msg":"created: Express server skeleton with config and .env.example"}
+{"ts":"2026-12-09T01:36:16.630Z","agent":"orchestrator","kind":"task","task":"T-005","msg":"created: Append-only audit log with SSE stream"}
+{"ts":"2026-12-09T01:36:16.680Z","agent":"orchestrator","kind":"task","task":"T-006","msg":"created: Web app shell with theme tokens and Demo Bank placeholder brand"}
+{"ts":"2026-12-09T01:36:16.724Z","agent":"orchestrator","kind":"task","task":"T-007","msg":"created: Passcode gate and signed session cookie"}
+{"ts":"2026-12-09T01:36:16.775Z","agent":"orchestrator","kind":"task","task":"T-008","msg":"created: Realtime client-secret endpoint"}
+{"ts":"2026-12-09T01:36:16.820Z","agent":"orchestrator","kind":"task","task":"T-009","msg":"created: Browser WebRTC voice session with live transcripts and text fallback"}
+{"ts":"2026-12-09T01:36:16.868Z","agent":"orchestrator","kind":"task","task":"T-010","msg":"created: Tool relay and server tool registry"}
+{"ts":"2026-12-09T01:36:16.915Z","agent":"orchestrator","kind":"task","task":"T-011","msg":"created: Read-only banking tools"}
+{"ts":"2026-12-09T01:36:16.964Z","agent":"orchestrator","kind":"task","task":"T-012","msg":"created: Banking A2UI catalog schema and server validator"}
+{"ts":"2026-12-09T01:36:17.018Z","agent":"orchestrator","kind":"task","task":"T-013","msg":"created: Overview catalog components"}
+{"ts":"2026-12-09T01:36:17.067Z","agent":"orchestrator","kind":"task","task":"T-014","msg":"created: render_ui tool and server-filled data model"}
+{"ts":"2026-12-09T01:36:17.115Z","agent":"orchestrator","kind":"task","task":"T-015","msg":"created: Hero moment 1: How am I doing this month"}
+{"ts":"2026-12-09T01:36:17.164Z","agent":"orchestrator","kind":"task","task":"T-016","msg":"created: Cash-flow and payment catalog components"}
+{"ts":"2026-12-09T01:36:17.212Z","agent":"orchestrator","kind":"task","task":"T-017","msg":"created: Draft tools and idempotent draft store"}
+{"ts":"2026-12-09T01:36:17.265Z","agent":"orchestrator","kind":"task","task":"T-018","msg":"created: Step-up approval and atomic ledger execution"}
+{"ts":"2026-12-09T01:36:17.323Z","agent":"orchestrator","kind":"task","task":"T-019","msg":"created: Live data updates and model notification after execution"}
+{"ts":"2026-12-09T01:36:17.372Z","agent":"orchestrator","kind":"task","task":"T-020","msg":"created: Hero moment 2: Can I afford the green-bean shipment"}
+{"ts":"2026-12-09T01:36:17.437Z","agent":"orchestrator","kind":"task","task":"T-021","msg":"created: Presenter audit trail panel"}
+{"ts":"2026-12-09T01:36:17.484Z","agent":"orchestrator","kind":"task","task":"T-022","msg":"created: Staged injection attempt and how-it-works overlays"}
+{"ts":"2026-12-09T01:36:17.531Z","agent":"orchestrator","kind":"task","task":"T-023","msg":"created: Replay recorder"}
+{"ts":"2026-12-09T01:36:17.582Z","agent":"orchestrator","kind":"task","task":"T-024","msg":"created: Offline replay player with hidden hotkey"}
+{"ts":"2026-12-09T01:36:17.627Z","agent":"orchestrator","kind":"task","task":"T-025","msg":"created: Playwright e2e tests on replays"}
+{"ts":"2026-12-09T01:36:17.676Z","agent":"orchestrator","kind":"task","task":"T-026","msg":"created: Hosted hardening: session cap and daily budget"}
+{"ts":"2026-12-09T01:36:17.725Z","agent":"orchestrator","kind":"task","task":"T-027","msg":"created: Responsive and accessibility polish"}
