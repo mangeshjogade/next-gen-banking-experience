@@ -1,6 +1,6 @@
 {
   "project": "next-gen-banking-experience",
-  "nextId": 28,
+  "nextId": 29,
   "tasks": [
     {
       "id": "T-001",
@@ -14,17 +14,53 @@
       ],
       "phase": "P1",
       "dependsOn": [],
-      "status": "backlog",
-      "owner": null,
-      "attempts": 0,
+      "status": "done",
+      "owner": "developer",
+      "attempts": 1,
       "createdAt": "2026-12-09T01:36:16.419Z",
-      "updatedAt": "2026-12-09T01:36:16.419Z",
+      "updatedAt": "2026-12-09T01:43:25.651Z",
       "history": [
         {
           "ts": "2026-12-09T01:36:16.419Z",
           "by": "orchestrator",
           "status": "backlog",
           "note": "created"
+        },
+        {
+          "ts": "2026-12-09T01:37:57.173Z",
+          "by": "orchestrator",
+          "status": "in_progress",
+          "note": "delegated to developer"
+        },
+        {
+          "ts": "2026-12-09T01:38:12.517Z",
+          "by": "developer",
+          "status": "in_progress",
+          "note": "started: scaffold workspaces"
+        },
+        {
+          "ts": "2026-12-09T01:39:59.340Z",
+          "by": "developer",
+          "status": "testing",
+          "note": "Scaffolded workspaces shared/server/web; build, lint, typecheck, test pass; commands in CLAUDE.md"
+        },
+        {
+          "ts": "2026-12-09T01:42:06.863Z",
+          "by": "tester",
+          "status": "testing",
+          "note": "verifying"
+        },
+        {
+          "ts": "2026-12-09T01:43:06.108Z",
+          "by": "tester",
+          "status": "testing",
+          "note": "PASS: clean clone npm install and npm ci OK; build, lint, typecheck, test, format:check all exit 0; exact pins (no ^/~); single-test cmd runs exactly 1 test for @ngb/web, @ngb/server, @ngb/shared (negative name filter runs 0); CLAUDE.md Commands section documents install/build/lint/typecheck/test/single-test; GET /api/health 200 covered by server/src/app.test.ts and new server/src/health-status.test.ts (status 200, JSON content-type, POST negative); prettier 3.10.2 at node_modules/.bin/prettier and .prettierrc present."
+        },
+        {
+          "ts": "2026-12-09T01:43:25.651Z",
+          "by": "orchestrator",
+          "status": "done",
+          "note": "tester PASS (4/4) + orchestrator review"
         }
       ]
     },
@@ -766,7 +802,31 @@
           "note": "created"
         }
       ]
+    },
+    {
+      "id": "T-028",
+      "title": "Fix lint errors in scripts/factory.mjs and stop ignoring scripts/ in ESLint",
+      "description": "",
+      "acceptance": [
+        "npm run lint passes with scripts/** no longer ignored",
+        "factory CLI behaviour unchanged (add, move, note, list, serve, hook)"
+      ],
+      "phase": "P1",
+      "dependsOn": [],
+      "status": "backlog",
+      "owner": null,
+      "attempts": 0,
+      "createdAt": "2026-12-09T01:43:25.720Z",
+      "updatedAt": "2026-12-09T01:43:25.720Z",
+      "history": [
+        {
+          "ts": "2026-12-09T01:43:25.720Z",
+          "by": "orchestrator",
+          "status": "backlog",
+          "note": "created"
+        }
+      ]
     }
   ],
-  "updatedAt": "2026-12-09T01:36:17.724Z"
+  "updatedAt": "2026-12-09T01:43:25.721Z"
 }

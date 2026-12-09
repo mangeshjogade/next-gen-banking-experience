@@ -6,9 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An executive demo of a reimagined banking experience: a voice-first assistant (OpenAI Realtime API over WebRTC) that composes rich, secure UI through the A2UI v1.0 protocol, for a fictional customer who is a small-business owner, credit card holder and mortgage customer. All data is fake. Read `docs/DEMO_BRIEF.md` (persona, storyline, security moments) and `docs/ARCHITECTURE.md` (design and build phases) before making changes.
 
-## Project status
+## Commands
 
-Design is done; no application code yet. Phase 1 of `docs/ARCHITECTURE.md` scaffolds npm workspaces `web/` (React + Vite), `server/` (Express) and `shared/`. When it lands, replace this paragraph with the real commands (install, dev, build, lint, typecheck, full test run, single Vitest test, Playwright in replay mode).
+npm workspaces `shared/` (`@ngb/shared`, builds to `dist/`, consumed by both others), `server/` (`@ngb/server`, Express) and `web/` (`@ngb/web`, React + Vite). Dependency versions are pinned exactly. Run from the repo root:
+
+- Install: `npm install`
+- Dev (server on :8787 via `tsx watch`, Vite on :5173 proxying `/api`): `npm run dev`
+- Build: `npm run build` (builds `shared` first; `build`, `typecheck` and `test` all rebuild `shared` so its `dist/` is current)
+- Lint: `npm run lint` (ESLint flat config, `eslint.config.js`)
+- Typecheck: `npm run typecheck`
+- Full test run: `npm test`
+- Single Vitest test by name: `npm test -w @ngb/web -- -t "renders the app shell"` (swap `@ngb/web` for `@ngb/server` or `@ngb/shared`; run `npm run build:shared` first if `shared/dist` is missing)
+- Format: `npm run format` (Prettier; `npm run format:check` to verify)
+- Playwright in replay mode: not set up yet (later task).
 
 ## Architecture rules that span files
 

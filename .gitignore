@@ -18,3 +18,11 @@ CLAUDE.local.md
 # Software factory runtime files
 docs/factory/.lock/
 docs/factory/*.tmp
+
+# Build and test output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
