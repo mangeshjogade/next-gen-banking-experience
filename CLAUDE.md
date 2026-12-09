@@ -2,9 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## What this is
+
+An executive demo of a reimagined banking experience: a voice-first assistant (OpenAI Realtime API over WebRTC) that composes rich, secure UI through the A2UI v1.0 protocol, for a fictional customer who is a small-business owner, credit card holder and mortgage customer. All data is fake. Read `docs/DEMO_BRIEF.md` (persona, storyline, security moments) and `docs/ARCHITECTURE.md` (design and build phases) before making changes.
+
 ## Project status
 
-The repository is being bootstrapped: there is no application code, build, lint or test setup yet. When the stack is chosen, add the real commands here (install, dev server, build, lint, full test run, single test).
+Design is done; no application code yet. Phase 1 of `docs/ARCHITECTURE.md` scaffolds npm workspaces `web/` (React + Vite), `server/` (Express) and `shared/`. When it lands, replace this paragraph with the real commands (install, dev, build, lint, typecheck, full test run, single Vitest test, Playwright in replay mode).
+
+## Architecture rules that span files
+
+- **The OpenAI key stays on the server.** The browser gets only a short-lived `ek_` key from `POST /api/realtime/session` (which calls `/v1/realtime/client_secrets`). The model is set by `OPENAI_REALTIME_MODEL`.
+- **The browser relays tool calls; the server does everything else.** Tool calls arrive on the `oai-events` data channel and are POSTed to `/api/tools/:name`; handlers, data access, policy and audit live in `server/`.
+- **The banking A2UI catalog is the UI security boundary.** `shared/catalog/banking.catalog.json` is the single source of truth. The server validates every A2UI message with ajv before sending it, and the web `MessageProcessor` is registered only with this catalog. The model lays out components and binds them to data paths; the server fills the data model.
+- **The model never moves money.** Tools are read, draft or `render_ui` only. Execution happens only through the customer's approval action plus step-up check (`server/src/payments/`); approval actions are never forwarded to the model.
+- **Everything the agent does is audited** to an append-only log streamed to the presenter panel over SSE.
+- **Offline replay must keep working.** UI or tool changes that affect a storyline need the replay updated (`demo-replay` skill). Playwright e2e runs on replays, so tests need no API key.
+- **Branding is theme tokens only** (`web/src/theme/`); components never hard-code colours or the brand name ("Demo Bank" placeholder).
 
 ## Claude Code setup
 
@@ -19,6 +33,9 @@ Hooks need `jq`; without it they print a warning and allow the call. Exit code 2
 
 ### Skills (`.claude/skills/`)
 - `banking-code-review`: checklist review of a diff for money arithmetic, idempotency, PII, authorization and audit rules. Run it before committing changes that touch payments, balances, accounts or customer data.
+- `a2ui-catalog-component`: add or change a component in the banking catalog (schema, React implementation, validation tests, agent instructions).
+- `agent-tool`: add or change a Realtime agent tool (category, masking, schema, audit).
+- `demo-replay`: record or update offline replays. Recording needs a live API key, so the user records; never hand-write assistant turns and present them as a real recording.
 
 ## Domain rules
 
