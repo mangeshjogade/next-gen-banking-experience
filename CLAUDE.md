@@ -20,6 +20,23 @@ Design is done; no application code yet. Phase 1 of `docs/ARCHITECTURE.md` scaff
 - **Offline replay must keep working.** UI or tool changes that affect a storyline need the replay updated (`demo-replay` skill). Playwright e2e runs on replays, so tests need no API key.
 - **Branding is theme tokens only** (`web/src/theme/`); components never hard-code colours or the brand name ("Demo Bank" placeholder).
 
+## Software factory (all work goes through it)
+
+Every change to the product is planned, built, verified and tracked by three agents (`.claude/agents/`):
+
+| Agent | Model | Role |
+|---|---|---|
+| `orchestrator` | Opus | Main session (`"agent": "orchestrator"` in `.claude/settings.json`). Plans tasks, delegates, reviews diffs, commits. Has no Edit/Write tools and may spawn only `developer` and `tester`. |
+| `developer` | Sonnet | Implements one task by id, then moves it to `testing`. Does not commit. |
+| `tester` | Haiku | Writes and runs tests against the task's acceptance criteria and reports PASS/FAIL. Can edit test files only. |
+
+Task lifecycle: `backlog → in_progress → testing → done`, with `rework` (tester FAIL) and `blocked` (after 3 attempts or a missing decision). A task is `done` only after a tester PASS and the orchestrator's review; commits start with the task id (`T-004: ...`).
+
+- **Board and log** live in `docs/factory/board.json` and `docs/factory/activity.jsonl`, and are written only by the CLI `node scripts/factory.mjs add|move|note|list|show` (always pass `--by <agent>`). A file lock serialises parallel writers.
+- **Live dashboard:** `node scripts/factory.mjs serve`, then open http://localhost:4400 (`docs/factory/index.html`, polls every 2 s).
+- **Activity capture:** hooks call `node scripts/factory.mjs hook` on SubagentStart/SubagentStop and on Edit/Write/Bash/Agent tool use, tagged with the hook's `agent_type` (`main` when no agent is set).
+- **Enforcement:** `factory-guard.sh` blocks product-code edits by anyone except the developer (and test-file edits by the tester). Sessions without the orchestrator agent may edit only factory and tooling files (`.claude/`, `docs/`, `CLAUDE.md`, `scripts/factory.mjs`). Claude Code reads the `agent` setting at session start, so a session that was already running when it was added is not the orchestrator.
+
 ## Claude Code setup
 
 Shared configuration lives in `.claude/` and is committed; personal overrides go in `.claude/settings.local.json` or `CLAUDE.local.md` (both gitignored).
@@ -27,6 +44,7 @@ Shared configuration lives in `.claude/` and is committed; personal overrides go
 ### Hooks (`.claude/settings.json`, scripts in `.claude/hooks/`)
 - `protect-sensitive-files.sh` (PreToolUse on Edit/Write): blocks edits to `.env*` (except `.env.example`/`.sample`/`.template`), key/cert files, `credentials.json`, `secrets.*`, Terraform state and anything under `.git/`. If a block is wrong, ask the user rather than working around it.
 - `guard-bash.sh` (PreToolUse on Bash): blocks force-pushes to main/master/develop/release branches, `rm -rf` of `/`, `~`, `.` or `*`, and printing `.env` files. It matches on the raw command text, so a command that merely contains such a string (e.g. in an `echo`) is blocked too; put test inputs in a script file.
+- `factory-guard.sh` (PreToolUse on Edit/Write): factory role enforcement, see above.
 - `format-file.sh` (PostToolUse on Edit/Write): formats the edited file with the project's own formatter if installed (Prettier from `node_modules`, ruff/black, gofmt, rustfmt); no-op otherwise.
 
 Hooks need `jq`; without it they print a warning and allow the call. Exit code 2 from a PreToolUse hook blocks the call. Hook tests: `.claude/hooks/test-hooks.sh`.

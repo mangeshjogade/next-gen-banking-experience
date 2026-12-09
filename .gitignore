@@ -14,3 +14,7 @@ CLAUDE.local.md
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Software factory runtime files
+docs/factory/.lock/
+docs/factory/*.tmp

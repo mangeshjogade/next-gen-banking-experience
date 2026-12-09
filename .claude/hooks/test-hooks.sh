@@ -27,4 +27,15 @@ check "allow cat .env.example"   0 guard-bash.sh '{"tool_input":{"command":"cat 
 
 check "format missing file"      0 format-file.sh '{"tool_input":{"file_path":"/nope.ts"}}'
 
+export CLAUDE_PROJECT_DIR=/repo
+check "developer edits product"   0 factory-guard.sh '{"agent_type":"developer","tool_input":{"file_path":"/repo/server/src/a.ts"}}'
+check "developer blocked on board" 2 factory-guard.sh '{"agent_type":"developer","tool_input":{"file_path":"/repo/docs/factory/board.json"}}'
+check "tester edits test file"    0 factory-guard.sh '{"agent_type":"tester","tool_input":{"file_path":"/repo/server/src/a.test.ts"}}'
+check "tester edits e2e dir"      0 factory-guard.sh '{"agent_type":"tester","tool_input":{"file_path":"/repo/web/e2e/demo.ts"}}'
+check "tester blocked on product" 2 factory-guard.sh '{"agent_type":"tester","tool_input":{"file_path":"/repo/server/src/a.ts"}}'
+check "orchestrator blocked"      2 factory-guard.sh '{"agent_type":"orchestrator","tool_input":{"file_path":"/repo/web/src/App.tsx"}}'
+check "no agent blocked"          2 factory-guard.sh '{"tool_input":{"file_path":"/repo/web/src/App.tsx"}}'
+check "no agent edits docs"       0 factory-guard.sh '{"tool_input":{"file_path":"/repo/docs/ARCHITECTURE.md"}}'
+check "no agent edits .claude"    0 factory-guard.sh '{"tool_input":{"file_path":"/repo/.claude/agents/tester.md"}}'
+
 exit $fail

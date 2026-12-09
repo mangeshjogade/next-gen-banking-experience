@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Factory · live activity</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e6e8ee; --muted: #8a93a6;
+    --orchestrator: #b48cff; --developer: #4cc38a; --tester: #f5b84a; --main: #8a93a6;
+    --backlog: #5b6477; --in_progress: #4c8dff; --testing: #f5b84a; --rework: #ff7a59; --blocked: #ff4d6d; --done: #4cc38a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--done); margin-right: 6px; }
+  .dot.stale { background: var(--blocked); }
+  main { display: grid; grid-template-columns: 1fr 380px; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .agents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .agent { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; border-top: 3px solid var(--c); }
+  .agent .name { font-weight: 600; text-transform: capitalize; }
+  .agent .model { color: var(--muted); font-size: 12px; }
+  .agent .state { margin-top: 6px; font-size: 12px; }
+  .agent.active .state { color: var(--c); }
+  .agent.active .state::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 6px; animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity: .3; } to { opacity: 1; } }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; }
+  .col { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 140px; }
+  .col h3 { margin: 0 0 8px; font-size: 12px; display: flex; justify-content: space-between; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .col h3 span.count { background: var(--line); border-radius: 10px; padding: 0 7px; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-left: 3px solid var(--s); border-radius: 8px; padding: 8px; margin-bottom: 8px; cursor: pointer; }
+  .card .id { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .card .title { margin-top: 2px; }
+  .card .owner { font-size: 11px; margin-top: 4px; color: var(--muted); }
+  .card details { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .card ul { margin: 4px 0; padding-left: 16px; }
+  .feed { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 0; max-height: calc(100vh - 110px); overflow-y: auto; }
+  .evt { padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .evt:last-child { border-bottom: 0; }
+  .evt .top { display: flex; gap: 8px; color: var(--muted); font-size: 11px; }
+  .evt .who { color: var(--c); font-weight: 600; }
+  .evt .msg { margin-top: 2px; word-break: break-word; }
+  .evt.agent-start .msg, .evt.agent-stop .msg, .evt.task .msg { font-weight: 500; }
+  .empty { color: var(--muted); padding: 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Software Factory</h1>
+  <span id="project" style="color:var(--muted)"></span>
+  <span class="meta"><span id="live" class="dot"></span><span id="updated">connecting…</span></span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Agents</h2>
+      <div class="agents" id="agents"></div>
+    </section>
+    <section>
+      <h2>Work board</h2>
+      <div class="board" id="board"></div>
+    </section>
+  </div>
+  <section>
+    <h2>Live activity</h2>
+    <div class="feed" id="feed"></div>
+  </section>
+</main>
+<script>
+  const AGENTS = [
+    { name: 'orchestrator', model: 'Opus · plans, delegates, reviews' },
+    { name: 'developer', model: 'Sonnet · implements' },
+    { name: 'tester', model: 'Haiku · verifies' },
+  ];
+  const COLUMNS = ['backlog', 'in_progress', 'testing', 'rework', 'blocked', 'done'];
+  const LABEL = { backlog: 'Backlog', in_progress: 'In progress', testing: 'Testing', rework: 'Rework', blocked: 'Blocked', done: 'Done' };
+  const color = (a) => `var(--${['orchestrator', 'developer', 'tester'].includes(a) ? a : 'main'})`;
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k != null)); return n; };
+  const time = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const openCards = new Set();
+
+  function renderAgents(activity) {
+    const running = {};
+    for (const e of activity) {
+      if (e.kind === 'agent-start') running[e.agentId || e.msg] = e.msg.split(' ')[0];
+      if (e.kind === 'agent-stop') delete running[e.agentId || e.msg];
+    }
+    const activeCount = {};
+    Object.values(running).forEach((t) => (activeCount[t] = (activeCount[t] || 0) + 1));
+    const last = {};
+    activity.forEach((e) => (last[e.agent] = e));
+    const box = document.getElementById('agents'); box.replaceChildren();
+    for (const a of AGENTS) {
+      const n = activeCount[a.name] || 0;
+      const isActive = a.name === 'orchestrator' ? (last.orchestrator && Date.now() - new Date(last.orchestrator.ts) < 60_000) : n > 0;
+      const state = isActive ? (n > 1 ? `${n} running` : 'working') : 'idle';
+      const lastMsg = last[a.name] ? `${time(last[a.name].ts)} · ${last[a.name].msg}` : 'no activity yet';
+      const card = el('div', { className: 'agent' + (isActive ? ' active' : '') },
+        el('div', { className: 'name', textContent: a.name }),
+        el('div', { className: 'model', textContent: a.model }),
+        el('div', { className: 'state', textContent: state }),
+        el('div', { className: 'model', textContent: lastMsg.length > 90 ? lastMsg.slice(0, 89) + '…' : lastMsg, title: lastMsg }));
+      card.style.setProperty('--c', color(a.name));
+      box.append(card);
+    }
+  }
+
+  function renderBoard(board) {
+    document.getElementById('project').textContent = board.project || '';
+    const box = document.getElementById('board'); box.replaceChildren();
+    for (const s of COLUMNS) {
+      const tasks = (board.tasks || []).filter((t) => t.status === s);
+      const col = el('div', { className: 'col' }, el('h3', {}, LABEL[s], el('span', { className: 'count', textContent: tasks.length })));
+      for (const t of tasks) {
+        const det = el('details', { open: openCards.has(t.id) },
+          el('summary', { textContent: 'details' }),
+          t.description ? el('div', { textContent: t.description }) : null,
+          t.acceptance?.length ? el('ul', {}, ...t.acceptance.map((a) => el('li', { textContent: a }))) : null,
+          el('div', { textContent: (t.history || []).slice(-3).map((h) => `${time(h.ts)} ${h.by}: ${h.status}${h.note ? ' (' + h.note + ')' : ''}`).join('\n'), style: 'white-space:pre-wrap' }));
+        det.addEventListener('toggle', () => (det.open ? openCards.add(t.id) : openCards.delete(t.id)));
+        const card = el('div', { className: 'card' },
+          el('div', { className: 'id' }, el('span', { textContent: t.id + (t.phase ? ' · ' + t.phase : '') }), el('span', { textContent: t.attempts > 1 ? `attempt ${t.attempts}` : '' })),
+          el('div', { className: 'title', textContent: t.title }),
+          t.owner ? el('div', { className: 'owner', textContent: '@' + t.owner }) : null, det);
+        card.style.setProperty('--s', `var(--${s})`);
+        col.append(card);
+      }
+      box.append(col);
+    }
+  }
+
+  function renderFeed(activity) {
+    const box = document.getElementById('feed'); box.replaceChildren();
+    if (!activity.length) return box.append(el('div', { className: 'empty', textContent: 'No activity yet.' }));
+    for (const e of [...activity].reverse()) {
+      const row = el('div', { className: 'evt ' + e.kind },
+        el('div', { className: 'top' }, el('span', { className: 'who', textContent: e.agent }), el('span', { textContent: time(e.ts) }), e.task ? el('span', { textContent: e.task }) : null),
+        el('div', { className: 'msg', textContent: e.msg }));
+      row.style.setProperty('--c', color(e.agent));
+      box.append(row);
+    }
+  }
+
+  async function tick() {
+    try {
+      const [board, activity] = await Promise.all([fetch('/api/board').then((r) => r.json()), fetch('/api/activity?limit=300').then((r) => r.json())]);
+      renderAgents(activity); renderBoard(board); renderFeed(activity);
+      document.getElementById('live').className = 'dot';
+      document.getElementById('updated').textContent = 'live · ' + time(Date.now());
+    } catch {
+      document.getElementById('live').className = 'dot stale';
+      document.getElementById('updated').textContent = 'disconnected: is `node scripts/factory.mjs serve` running?';
+    }
+  }
+  tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>
